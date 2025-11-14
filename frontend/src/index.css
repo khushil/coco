@@ -1,0 +1,480 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+@layer base {
+  * {
+    @apply box-border;
+  }
+
+  body {
+    @apply m-0 p-0 font-sans antialiased;
+    @apply bg-gray-50 text-gray-900;
+    min-height: 100vh;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+}
+
+/* Component styles */
+@layer components {
+  /* App Container */
+  .app-container {
+    @apply flex flex-col min-h-screen;
+  }
+
+  .app-header {
+    @apply bg-white border-b border-gray-200 px-6 py-4;
+    @apply flex items-center justify-between;
+  }
+
+  .app-header h1 {
+    @apply text-2xl font-bold text-gray-900;
+  }
+
+  .phase-badge {
+    @apply inline-block px-3 py-1 text-sm font-medium;
+    @apply bg-primary-100 text-primary-700 rounded-full;
+  }
+
+  .app-main {
+    @apply flex-1 relative;
+  }
+
+  .app-content {
+    @apply flex h-full;
+  }
+
+  .app-content .chat-interface {
+    @apply flex-1;
+  }
+
+  .app-footer {
+    @apply bg-white border-t border-gray-200 px-6 py-3;
+    @apply text-center text-sm text-gray-600;
+  }
+
+  /* Placeholder */
+  .placeholder {
+    @apply flex flex-col items-center justify-center;
+    @apply min-h-[50vh] text-center px-4;
+  }
+
+  .placeholder p {
+    @apply text-lg text-gray-600 mb-2;
+  }
+
+  .placeholder-hint {
+    @apply text-sm text-gray-500 italic;
+  }
+
+  /* Error Display */
+  .error-overlay {
+    @apply fixed inset-0 z-50;
+    @apply bg-black bg-opacity-50;
+    @apply flex items-center justify-center p-4;
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  .error-content {
+    @apply bg-white rounded-lg shadow-xl;
+    @apply max-w-lg w-full p-6;
+    @apply border-l-4 border-error-500;
+    animation: slideUp 0.3s ease-out;
+  }
+
+  .error-header {
+    @apply flex items-center gap-3 mb-4;
+  }
+
+  .error-icon {
+    @apply text-error-500 flex-shrink-0;
+  }
+
+  .error-title {
+    @apply text-xl font-semibold text-gray-900 m-0;
+  }
+
+  .error-message {
+    @apply text-gray-700 mb-4;
+  }
+
+  .error-actionable {
+    @apply bg-primary-50 border border-primary-200;
+    @apply rounded-md p-3 mb-4;
+  }
+
+  .error-actionable strong {
+    @apply text-primary-700 block mb-1;
+  }
+
+  .error-actionable p {
+    @apply text-gray-700 text-sm m-0;
+  }
+
+  .error-technical {
+    @apply bg-gray-50 border border-gray-200;
+    @apply rounded-md p-3 mb-4;
+  }
+
+  .error-technical summary {
+    @apply cursor-pointer text-sm text-gray-600;
+    @apply font-medium select-none;
+  }
+
+  .error-technical pre {
+    @apply mt-2 text-xs font-mono;
+    @apply text-gray-800 overflow-x-auto;
+  }
+
+  .error-technical code {
+    @apply block whitespace-pre-wrap break-words;
+  }
+
+  .error-actions {
+    @apply flex justify-end;
+  }
+
+  .error-dismiss-button {
+    @apply px-4 py-2 bg-gray-900 text-white;
+    @apply rounded-md font-medium;
+    @apply hover:bg-gray-800 focus:outline-none focus:ring-2;
+    @apply focus:ring-gray-900 focus:ring-offset-2;
+    @apply transition-colors duration-150;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Chat Interface */
+@layer components {
+  .chat-interface {
+    @apply flex flex-col h-full;
+  }
+
+  .chat-messages {
+    @apply flex-1 overflow-y-auto p-6 space-y-6;
+  }
+
+  .chat-welcome {
+    @apply text-center max-w-2xl mx-auto mt-12;
+  }
+
+  .chat-welcome h2 {
+    @apply text-3xl font-bold text-gray-900 mb-4;
+  }
+
+  .chat-welcome p {
+    @apply text-lg text-gray-600 mb-8;
+  }
+
+  .chat-examples {
+    @apply bg-gray-50 rounded-lg p-6 text-left;
+  }
+
+  .examples-title {
+    @apply text-sm font-semibold text-gray-700 mb-3;
+  }
+
+  .chat-examples ul {
+    @apply space-y-2;
+  }
+
+  .chat-examples li {
+    @apply text-gray-700 pl-6 relative;
+  }
+
+  .chat-examples li::before {
+    content: "→";
+    @apply absolute left-0 text-primary-500;
+  }
+
+  .conversation-turn {
+    @apply space-y-4;
+  }
+
+  .message {
+    @apply flex gap-3 items-start;
+  }
+
+  .message.user {
+    @apply justify-end;
+  }
+
+  .message.user .message-content {
+    @apply bg-primary-500 text-white;
+  }
+
+  .message.assistant .message-content {
+    @apply bg-white border border-gray-200;
+  }
+
+  .message.assistant.error .message-content {
+    @apply border-error-500 bg-error-50;
+  }
+
+  .message.assistant.loading .message-content {
+    @apply bg-gray-100;
+  }
+
+  .message-avatar {
+    @apply w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-lg flex-shrink-0;
+  }
+
+  .message-content {
+    @apply rounded-lg px-4 py-3 max-w-2xl;
+  }
+
+  .message-content p {
+    @apply m-0;
+  }
+
+  .affected-tracks {
+    @apply mt-3 flex items-center gap-2 flex-wrap;
+  }
+
+  .affected-tracks .label {
+    @apply text-xs font-medium text-gray-600;
+  }
+
+  .track-badge {
+    @apply inline-block px-2 py-1 text-xs font-medium;
+    @apply bg-primary-100 text-primary-700 rounded;
+  }
+
+  .message-meta {
+    @apply mt-2 flex items-center gap-3 text-xs text-gray-500;
+  }
+
+  .intent-badge {
+    @apply px-2 py-0.5 bg-gray-100 rounded text-xs font-medium;
+  }
+
+  .timestamp {
+    @apply text-xs text-gray-400;
+  }
+
+  .typing-indicator {
+    @apply flex gap-1;
+  }
+
+  .typing-indicator span {
+    @apply w-2 h-2 bg-gray-400 rounded-full;
+    animation: bounce 1.4s infinite ease-in-out;
+  }
+
+  .typing-indicator span:nth-child(1) {
+    animation-delay: -0.32s;
+  }
+
+  .typing-indicator span:nth-child(2) {
+    animation-delay: -0.16s;
+  }
+
+  .chat-input-form {
+    @apply flex gap-3 p-4 border-t border-gray-200 bg-white;
+  }
+
+  .chat-input {
+    @apply flex-1 px-4 py-3 border border-gray-300 rounded-lg;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+    @apply disabled:bg-gray-100 disabled:cursor-not-allowed;
+  }
+
+  .chat-send-button {
+    @apply px-6 py-3 bg-primary-500 text-white rounded-lg font-medium;
+    @apply hover:bg-primary-600 focus:outline-none focus:ring-2;
+    @apply focus:ring-primary-500 focus:ring-offset-2;
+    @apply disabled:bg-gray-300 disabled:cursor-not-allowed;
+    @apply transition-colors duration-150;
+  }
+}
+
+@keyframes bounce {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+/* Enable Audio Button */
+@layer components {
+  .enable-audio-container {
+    @apply fixed inset-0 z-50 bg-black bg-opacity-50;
+    @apply flex items-center justify-center p-4;
+  }
+
+  .enable-audio-content {
+    @apply bg-white rounded-lg shadow-xl p-8 max-w-md text-center;
+  }
+
+  .enable-audio-title {
+    @apply text-2xl font-bold text-gray-900 mb-3;
+  }
+
+  .enable-audio-description {
+    @apply text-gray-600 mb-6;
+  }
+
+  .enable-audio-button {
+    @apply w-full px-6 py-4 bg-primary-500 text-white rounded-lg font-medium text-lg;
+    @apply hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500;
+    @apply disabled:bg-gray-300 disabled:cursor-not-allowed;
+    @apply transition-colors duration-150;
+    @apply flex items-center justify-center gap-3;
+  }
+
+  .audio-icon {
+    @apply text-2xl;
+  }
+
+  .spinner {
+    @apply w-5 h-5 border-2 border-white border-t-transparent rounded-full;
+    animation: spin 0.6s linear infinite;
+  }
+
+  .enable-audio-error {
+    @apply mt-4 p-4 bg-error-50 border border-error-200 rounded-md;
+  }
+
+  .enable-audio-error p {
+    @apply text-error-700 text-sm mb-3;
+  }
+
+  .retry-button {
+    @apply px-4 py-2 bg-error-500 text-white rounded-md text-sm font-medium;
+    @apply hover:bg-error-600 transition-colors;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Playback Controls */
+@layer components {
+  .playback-controls {
+    @apply bg-white border-l border-gray-200 p-6 w-80 flex flex-col gap-6;
+  }
+
+  .no-loop-message {
+    @apply text-center text-gray-500 py-12;
+  }
+
+  .loop-metadata {
+    @apply pb-6 border-b border-gray-200;
+  }
+
+  .metadata-title {
+    @apply text-lg font-semibold text-gray-900 mb-3;
+  }
+
+  .metadata-items {
+    @apply space-y-2;
+  }
+
+  .metadata-item {
+    @apply flex justify-between items-center;
+  }
+
+  .metadata-label {
+    @apply text-sm font-medium text-gray-600;
+  }
+
+  .metadata-value {
+    @apply text-sm font-semibold text-gray-900;
+  }
+
+  .playback-buttons {
+    @apply flex gap-3;
+  }
+
+  .control-button {
+    @apply flex-1 px-4 py-3 rounded-lg font-medium;
+    @apply flex items-center justify-center gap-2;
+    @apply transition-colors duration-150;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+
+  .control-button.play {
+    @apply bg-primary-500 text-white;
+    @apply hover:bg-primary-600 focus:ring-primary-500;
+  }
+
+  .control-button.pause {
+    @apply bg-yellow-500 text-white;
+    @apply hover:bg-yellow-600 focus:ring-yellow-500;
+  }
+
+  .control-button.stop {
+    @apply bg-gray-500 text-white;
+    @apply hover:bg-gray-600 focus:ring-gray-500;
+    @apply disabled:bg-gray-300 disabled:cursor-not-allowed;
+  }
+
+  .button-icon {
+    @apply text-lg;
+  }
+
+  .track-controls {
+    @apply pt-6 border-t border-gray-200;
+  }
+
+  .track-controls-title {
+    @apply text-sm font-semibold text-gray-700 mb-3;
+  }
+
+  .track-list {
+    @apply space-y-3;
+  }
+
+  .track-item {
+    @apply flex items-center justify-between;
+  }
+
+  .track-name {
+    @apply text-sm font-medium text-gray-900 capitalize;
+  }
+
+  .mute-button {
+    @apply px-3 py-1.5 text-sm font-medium rounded;
+    @apply transition-colors duration-150;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-1;
+  }
+
+  .mute-button:not(.muted) {
+    @apply bg-success-100 text-success-700;
+    @apply hover:bg-success-200 focus:ring-success-500;
+  }
+
+  .mute-button.muted {
+    @apply bg-gray-200 text-gray-600;
+    @apply hover:bg-gray-300 focus:ring-gray-500;
+  }
+}
