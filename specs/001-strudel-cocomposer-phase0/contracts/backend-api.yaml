@@ -1,0 +1,445 @@
+openapi: 3.0.3
+info:
+  title: Strudel Co-Composer Backend API
+  description: |
+    Backend API for Strudel Co-Composer Phase 0 Prototype.
+    This API serves as a proxy for LLM requests (Claude/GPT) to hide API keys from the frontend.
+  version: 0.1.0
+  contact:
+    name: Khushil Dep
+    email: khushil.dep@gmail.com
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: http://localhost
+    description: Local production (Nginx proxy)
+
+paths:
+  /api/health:
+    get:
+      summary: Health check endpoint
+      description: Returns server health status and configuration info
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  timestamp:
+                    type: string
+                    format: date-time
+                  llmProvider:
+                    type: string
+                    enum: [claude, openai]
+                required:
+                  - status
+                  - timestamp
+                  - llmProvider
+
+  /api/llm/generate-pattern:
+    post:
+      summary: Generate Strudel patterns from natural language
+      description: |
+        Proxies LLM request (Claude/GPT) to generate Strudel patterns from user description.
+        Used for initial loop creation.
+      operationId: generatePattern
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userMessage:
+                  type: string
+                  description: User's natural language description of the loop
+                  minLength: 1
+                  maxLength: 1000
+                  example: "Make a chill lo-fi loop at 80 BPM"
+                conversationContext:
+                  type: array
+                  description: Recent conversation history for context (last 5 turns)
+                  items:
+                    type: object
+                    properties:
+                      userMessage:
+                        type: string
+                      assistantResponse:
+                        type: string
+                  maxItems: 5
+              required:
+                - userMessage
+      responses:
+        '200':
+          description: Pattern generation successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatternGenerationResponse'
+        '400':
+          description: Invalid request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: LLM API error or server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: LLM API timeout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/llm/refine-pattern:
+    post:
+      summary: Refine existing Strudel pattern
+      description: |
+        Proxies LLM request to refine an existing pattern based on user feedback.
+        Used for iterative loop refinement.
+      operationId: refinePattern
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userMessage:
+                  type: string
+                  description: User's refinement request
+                  minLength: 1
+                  maxLength: 1000
+                  example: "Make the drums less busy"
+                currentLoop:
+                  $ref: '#/components/schemas/LoopState'
+                conversationContext:
+                  type: array
+                  description: Recent conversation history
+                  items:
+                    type: object
+                    properties:
+                      userMessage:
+                        type: string
+                      assistantResponse:
+                        type: string
+                  maxItems: 5
+              required:
+                - userMessage
+                - currentLoop
+      responses:
+        '200':
+          description: Pattern refinement successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatternRefinementResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: LLM API error or server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: LLM API timeout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/llm/answer-question:
+    post:
+      summary: Answer user question about loop state
+      description: |
+        Proxies LLM request to answer user questions about current loop.
+        Used for conversational clarification (e.g., "What's the tempo?").
+      operationId: answerQuestion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userMessage:
+                  type: string
+                  description: User's question
+                  minLength: 1
+                  maxLength: 1000
+                  example: "What did you just change?"
+                currentLoop:
+                  $ref: '#/components/schemas/LoopState'
+                conversationContext:
+                  type: array
+                  description: Recent conversation history
+                  items:
+                    type: object
+                    properties:
+                      userMessage:
+                        type: string
+                      assistantResponse:
+                        type: string
+                  maxItems: 5
+              required:
+                - userMessage
+      responses:
+        '200':
+          description: Question answered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  answer:
+                    type: string
+                    description: Assistant's answer to user question
+                    example: "The current tempo is 80 BPM"
+                required:
+                  - answer
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: LLM API error or server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    LoopState:
+      type: object
+      description: Current loop state for LLM context
+      properties:
+        metadata:
+          type: object
+          properties:
+            tempo:
+              type: number
+              minimum: 40
+              maximum: 200
+              example: 80
+            key:
+              type: string
+              pattern: '^[A-G][#b]?[m]?$'
+              example: "Am"
+            scale:
+              type: string
+              enum: [major, minor, dorian, phrygian, lydian, mixolydian, locrian, chromatic]
+              example: "minor"
+            style:
+              type: string
+              maxLength: 100
+              example: "chill lo-fi"
+            complexity:
+              type: string
+              enum: [simple, medium, complex]
+          required:
+            - tempo
+            - style
+        tracks:
+          type: object
+          properties:
+            drums:
+              $ref: '#/components/schemas/TrackState'
+            bass:
+              $ref: '#/components/schemas/TrackState'
+            chords:
+              $ref: '#/components/schemas/TrackState'
+          required:
+            - drums
+            - bass
+            - chords
+      required:
+        - metadata
+        - tracks
+
+    TrackState:
+      type: object
+      description: Track state (pattern and mute status)
+      properties:
+        pattern:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          example: 's("bd ~ sd ~").bank("RolandTR808")'
+        muted:
+          type: boolean
+          example: false
+      required:
+        - pattern
+        - muted
+
+    PatternGenerationResponse:
+      type: object
+      description: LLM response for initial pattern generation
+      properties:
+        metadata:
+          type: object
+          properties:
+            tempo:
+              type: number
+              minimum: 40
+              maximum: 200
+            key:
+              type: string
+              pattern: '^[A-G][#b]?[m]?$'
+            scale:
+              type: string
+              enum: [major, minor, dorian, phrygian, lydian, mixolydian, locrian, chromatic]
+            style:
+              type: string
+              maxLength: 100
+            complexity:
+              type: string
+              enum: [simple, medium, complex]
+          required:
+            - tempo
+            - style
+        tracks:
+          type: object
+          properties:
+            drums:
+              type: string
+              description: Strudel pattern for drums track
+              example: 's("bd ~ sd ~, [~ hh]*4").bank("RolandTR808")'
+            bass:
+              type: string
+              description: Strudel pattern for bass track
+              example: 'note("c2 ~ f2 g2").s("sawtooth").lpf(600)'
+            chords:
+              type: string
+              description: Strudel pattern for chords track
+              example: 'note("<am7 fmaj7>").voicing().s("piano")'
+          required:
+            - drums
+            - bass
+            - chords
+        explanation:
+          type: string
+          description: Assistant explanation of what was created and why
+          maxLength: 5000
+          example: "I created a laid-back lo-fi loop at 80 BPM in A minor. The drums have a simple kick-snare pattern with steady hi-hats..."
+      required:
+        - metadata
+        - tracks
+        - explanation
+
+    PatternRefinementResponse:
+      type: object
+      description: LLM response for pattern refinement
+      properties:
+        trackName:
+          type: string
+          enum: [drums, bass, chords, all]
+          description: Which track was modified (or "all" for global changes)
+        newPattern:
+          type: string
+          description: New Strudel pattern for the affected track
+          minLength: 1
+          maxLength: 2000
+          example: 's("bd ~ sd ~").bank("RolandTR808")'
+        explanation:
+          type: string
+          description: Explanation of what changed and why
+          maxLength: 5000
+          example: "I removed the hi-hats to simplify the drum pattern, keeping just the core kick-snare groove for a more spacious feel."
+        metadataChanges:
+          type: object
+          description: Optional metadata changes (tempo, key, style)
+          properties:
+            tempo:
+              type: number
+              minimum: 40
+              maximum: 200
+            key:
+              type: string
+              pattern: '^[A-G][#b]?[m]?$'
+            scale:
+              type: string
+              enum: [major, minor, dorian, phrygian, lydian, mixolydian, locrian, chromatic]
+            style:
+              type: string
+              maxLength: 100
+      required:
+        - trackName
+        - newPattern
+        - explanation
+
+    ErrorResponse:
+      type: object
+      description: Standard error response
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - RATE_LIMIT_ERROR
+                - LLM_API_ERROR
+                - TIMEOUT_ERROR
+                - INTERNAL_ERROR
+            message:
+              type: string
+              description: User-friendly error message
+              example: "The request was invalid. Please check your input."
+            details:
+              type: string
+              description: Technical error details (omitted in production)
+            timestamp:
+              type: string
+              format: date-time
+          required:
+            - code
+            - message
+            - timestamp
+      required:
+        - error
+
+  securitySchemes:
+    # No authentication in Phase 0 (local deployment only)
+    # API keys hidden on server-side
+    {}
+
+security: []
